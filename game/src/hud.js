@@ -240,9 +240,9 @@ function drawTopBar(c, G) {
 
 // Tool buttons along the bottom; rects exported for click handling.
 export const BUTTONS = [
-  { id: 'hint', x: 24, y: 652, w: 252, h: 52 },
-  { id: 'blink', x: 292, y: 652, w: 252, h: 52 },
-  { id: 'loupe', x: 560, y: 652, w: 252, h: 52 },
+  { id: 'hint', x: 24, y: 652, w: 202, h: 52 },
+  { id: 'blink', x: 238, y: 652, w: 202, h: 52 },
+  { id: 'loupe', x: 452, y: 652, w: 202, h: 52 },
   { id: 'pause', x: 1004, y: 652, w: 252, h: 52 },
 ];
 
@@ -254,27 +254,54 @@ function toolButton(c, btn, title, sub, enabled, active) {
   c.lineWidth = 2;
   roundRect(c, btn.x, btn.y, btn.w, btn.h, 10);
   c.stroke();
-  text(c, title, btn.x + btn.w / 2, btn.y + 19, 18, enabled ? INK : 'rgba(247,234,208,0.4)', 'center');
+  text(c, title, btn.x + btn.w / 2, btn.y + 19, btn.w < 220 ? 16 : 18, enabled ? INK : 'rgba(247,234,208,0.4)', 'center');
   text(c, sub, btn.x + btn.w / 2, btn.y + 39, 14, enabled ? 'rgba(247,234,208,0.75)' : 'rgba(247,234,208,0.35)', 'center', 'Georgia, serif', 'normal');
 }
 
+const TOOL_CODES = {
+  loupe: 'LOUPE', blink: 'BLINK', lantern: 'LANTN', kopi: 'KOPI',
+  timetable: 'TIME', shield: '2TEA', combo: 'WHIST',
+  wide: 'WIDE', steady: 'STEDY',
+};
+
 function drawBottomBar(c, G) {
   const s = scene(G);
-  text(c, 'CLICK a difference on EITHER picture · 9 per stop · wrong click −8s + strike · find all 9 before departure',
+  text(c, 'CLICK a difference on EITHER picture · 9 per stop · 63 in all · wrong click −8s + strike · 3 strikes = the train leaves',
     640, 632, 19, INK, 'center');
   const hintSub = G.hintCharges > 0 ? `${G.hintCharges} lantern charges` : G.kopi >= 3 ? 'costs 3 kopi beans' : 'needs 3 kopi beans';
   toolButton(c, BUTTONS[0], 'LANTERN HINT  [H]', hintSub, G.hintCharges > 0 || G.kopi >= 3, false);
   const hasBlink = G.tools.has('blink');
   toolButton(c, BUTTONS[1], 'BLINK COMPARE  [hold B]',
-    hasBlink ? `${G.blinkCharges} charges — flicker the panels` : 'draft it between stops',
+    hasBlink ? `${G.blinkCharges} charges · flicker panels` : 'draft it between stops',
     hasBlink && G.blinkCharges > 0, G.blinkHeld);
   const hasLoupe = G.tools.has('loupe');
   toolButton(c, BUTTONS[2], 'CONDUCTOR LOUPE  [L]',
     hasLoupe ? (G.loupeOn ? 'on — follows your cursor' : 'off — press L') : 'draft it between stops',
     hasLoupe, G.loupeOn);
-  text(c, s.witness.split(',')[0], 828, 668, 16, GOLD, 'left');
-  text(c, 'arrows + Enter to mark', 828, 690, 14, 'rgba(247,234,208,0.65)', 'left', 'Georgia, serif', 'normal');
-  toolButton(c, BUTTONS[3], G.paused ? 'RESUME  [P]' : 'PAUSE  [P]', `stop ${G.sceneIdx + 1} of 7 · ${TOTAL_DIFFS} differences in all`, true, G.paused);
+  // witness + the tools drafted so far, as chips, so the build is visible
+  // in every hunt frame (and every screenshot)
+  text(c, `${s.witness.split(',')[0]} · drafted tools (pool of 9):`, 666, 662, 14.5, GOLD, 'left');
+  const owned = [...G.tools];
+  if (!owned.length) {
+    text(c, 'none yet — draft 1 of 3 after this stop', 666, 688, 13.5, 'rgba(247,234,208,0.6)', 'left', 'Georgia, serif', 'normal');
+  } else {
+    let chipX = 666;
+    for (const id of owned.slice(0, 6)) {
+      const label = TOOL_CODES[id] || id.toUpperCase();
+      const w = label.length * 7.6 + 14;
+      if (chipX + w > 996) break;
+      c.fillStyle = 'rgba(232,200,90,0.18)';
+      roundRect(c, chipX, 676, w, 24, 7);
+      c.fill();
+      c.strokeStyle = 'rgba(232,200,90,0.65)';
+      c.lineWidth = 1.6;
+      roundRect(c, chipX, 676, w, 24, 7);
+      c.stroke();
+      text(c, label, chipX + w / 2, 689, 12.5, '#f2d98c', 'center');
+      chipX += w + 6;
+    }
+  }
+  toolButton(c, BUTTONS[3], G.paused ? 'RESUME  [P]' : 'PAUSE  [P]', `stop ${G.sceneIdx + 1} of 7 · ${TOTAL_DIFFS} differences · 7 witnesses`, true, G.paused);
 }
 
 function drawFloats(c, G) {
@@ -343,11 +370,11 @@ function drawTitle(c, G) {
   card(c, 240, 92, 800, 500);
   text(c, 'LAST TRAIN', 640, 168, 72, INK, 'center');
   text(c, 'TO BANYUWANGI', 640, 240, 72, GOLD, 'center');
-  text(c, '7 stops · 63 differences · 3 tools to draft · 1 missing conductor', 640, 292, 23, '#bcd4ff', 'center');
-  text(c, 'Pak Wiryo vanished from the 21:40 out of Gambir, leaving two teas and a cap.', 640, 338, 20, INK, 'center', 'Georgia, serif', 'normal');
-  text(c, 'At every stop, two pictures of the same place differ in 9 details.', 640, 368, 20, INK, 'center', 'Georgia, serif', 'normal');
-  text(c, 'Click each difference before the train departs. Wrong clicks cost 8 seconds.', 640, 398, 20, INK, 'center', 'Georgia, serif', 'normal');
-  text(c, 'Between stops, draft 1 of 3 tools: loupe, blink-compare, lantern, kopi…', 640, 428, 20, INK, 'center', 'Georgia, serif', 'normal');
+  text(c, '7 stops · 63 differences · 9 tools to draft · 7 witnesses · 1 missing conductor', 640, 288, 22, '#bcd4ff', 'center');
+  text(c, 'wrong click −8s · 3 strikes and he leaves without you', 640, 318, 20, '#ffb85e', 'center');
+  text(c, 'Pak Wiryo vanished from the 21:40 out of Gambir, leaving two teas and a cap.', 640, 356, 20, INK, 'center', 'Georgia, serif', 'normal');
+  text(c, 'At every stop, two pictures of the same place differ in 9 details.', 640, 386, 20, INK, 'center', 'Georgia, serif', 'normal');
+  text(c, 'Between stops, draft 1 of 3 tools from a pool of 9: loupe, blink, lantern, kopi…', 640, 416, 20, INK, 'center', 'Georgia, serif', 'normal');
   routeLine(c, G, 486);
   const blink = Math.sin(G.t * 3.4) > -0.25;
   if (blink) text(c, 'PRESS ENTER — ALL ABOARD', 640, 556, 27, GOLD, 'center');
@@ -495,10 +522,14 @@ function drawDraft(c, G) {
     roundRect(c, cardRect.x, cardRect.y, cardRect.w, cardRect.h, 16);
     c.stroke();
     text(c, tool.rarity, cardRect.x + cardRect.w / 2, cardRect.y + 36, 18, col, 'center');
-    (TOOL_ICONS[tool.icon] || TOOL_ICONS.lantern)(c, cardRect.x + cardRect.w / 2, cardRect.y + 118, col);
-    wrapText(c, tool.name, cardRect.x + cardRect.w / 2, cardRect.y + 190, cardRect.w - 36, 27, INK);
-    wrapText(c, tool.text, cardRect.x + cardRect.w / 2, cardRect.y + 240, cardRect.w - 44, 18, 'rgba(247,234,208,0.85)');
-    text(c, `PRESS ${i + 1}`, cardRect.x + cardRect.w / 2, cardRect.y + cardRect.h - 28, 18, GOLD, 'center');
+    (TOOL_ICONS[tool.icon] || TOOL_ICONS.lantern)(c, cardRect.x + cardRect.w / 2, cardRect.y + 112, col);
+    // Name and body are stacked from measured line counts so a 3-line body
+    // (e.g. Second Tea's "…first strike each stop is forgiven") can never
+    // run into the PRESS prompt pinned at the card foot.
+    const nameLines = wrapText(c, tool.name, cardRect.x + cardRect.w / 2, cardRect.y + 176, cardRect.w - 36, 27, INK);
+    wrapText(c, tool.text, cardRect.x + cardRect.w / 2,
+      cardRect.y + 176 + nameLines * 34 + 16, cardRect.w - 44, 18, 'rgba(247,234,208,0.85)');
+    text(c, `PRESS ${i + 1}`, cardRect.x + cardRect.w / 2, cardRect.y + cardRect.h - 26, 18, GOLD, 'center');
   });
   text(c, 'owned: ' + ([...G.tools].join(', ') || 'nothing yet — the first tool is free'), 640, 622, 18, 'rgba(247,234,208,0.75)', 'center');
 }

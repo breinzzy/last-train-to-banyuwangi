@@ -207,21 +207,50 @@ export function person(c, x, y, s, o = {}) {
     c.lineTo(-19, -4);
     c.closePath();
     c.fill();
+    // batik dots + hem band on the skirt
+    c.fillStyle = 'rgba(247,234,208,0.5)';
+    for (const [dx, dy] of [[-10, -44], [2, -50], [10, -40], [-6, -28], [7, -22], [-12, -16], [0, -12]]) {
+      c.beginPath(); c.arc(dx, dy, 1.9, 0, Math.PI * 2); c.fill();
+    }
+    c.fillStyle = 'rgba(232,200,90,0.75)';
+    c.fillRect(-18, -9, 36, 3.4);
   } else {
     roundRect(c, -13, -56, 11, 54, 4); c.fill();
     roundRect(c, 3, -56, 11, 54, 4); c.fill();
     c.fillStyle = shade(pants, 20);
     roundRect(c, -13, -56, 5, 54, 3); c.fill();
   }
-  // shoes
+  // shoes with a polished toe highlight
   c.fillStyle = o.shoes || '#2a2019';
   roundRect(c, -15, -6, 15, 6, 3); c.fill();
   roundRect(c, 2, -6, 15, 6, 3); c.fill();
+  c.fillStyle = 'rgba(255,244,220,0.5)';
+  roundRect(c, -12, -5.4, 6, 2, 1); c.fill();
+  roundRect(c, 5, -5.4, 6, 2, 1); c.fill();
   // torso with light side and buttons / sash
   c.fillStyle = shirt;
   roundRect(c, -16, -96, 32, 44, 9); c.fill();
   c.fillStyle = shirtDark;
   roundRect(c, 4, -96, 12, 44, 8); c.fill();
+  // collar V, placket, pocket and belt: the details that stop a figure
+  // reading as a flat mannequin at screenshot size
+  c.fillStyle = shade(shirt, -52);
+  c.beginPath();
+  c.moveTo(-8, -96); c.lineTo(8, -96); c.lineTo(0, -82);
+  c.closePath(); c.fill();
+  c.fillStyle = skin;
+  c.beginPath();
+  c.moveTo(-5, -96); c.lineTo(5, -96); c.lineTo(0, -86);
+  c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(20,16,30,0.35)';
+  c.lineWidth = 1.6;
+  c.beginPath(); c.moveTo(0, -82); c.lineTo(0, -58); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.22)';
+  roundRect(c, -13, -78, 9, 10, 2); c.fill();
+  c.fillStyle = '#3a2a1a';
+  c.fillRect(-16, -58, 32, 5);
+  c.fillStyle = '#f4d98c';
+  c.fillRect(-3, -58, 6, 5);
   if (o.sash) {
     c.fillStyle = o.sash;
     c.save();
@@ -250,6 +279,14 @@ export function person(c, x, y, s, o = {}) {
     c.moveTo(x1, y1);
     c.lineTo(x2, y2);
     c.stroke();
+    // cuff band near the wrist
+    c.strokeStyle = shade(shirt, -44);
+    c.lineWidth = w + 1.6;
+    c.beginPath();
+    c.moveTo(x1 + (x2 - x1) * 0.78, y1 + (y2 - y1) * 0.78);
+    c.lineTo(x1 + (x2 - x1) * 0.9, y1 + (y2 - y1) * 0.9);
+    c.stroke();
+    c.strokeStyle = shirt;
     c.fillStyle = skin;
     c.beginPath();
     c.arc(x2, y2, 5, 0, Math.PI * 2);
@@ -273,9 +310,26 @@ export function person(c, x, y, s, o = {}) {
   c.arc(5, -106, 12, -0.9, 1.1);
   c.lineTo(5, -106);
   c.fill();
+  // ears, brows, nose, cheek warmth
+  c.fillStyle = shade(skin, -18);
+  c.beginPath(); c.arc(-14, -107, 3.4, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(14, -107, 3.4, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(214,120,90,0.4)';
+  c.beginPath(); c.ellipse(-8, -102, 3.6, 2.2, 0, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.ellipse(8, -102, 3.6, 2.2, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(43,28,20,0.75)';
+  c.lineWidth = 1.7;
+  c.beginPath(); c.moveTo(-8, -114); c.lineTo(-2.4, -114.6); c.stroke();
+  c.beginPath(); c.moveTo(2.4, -114.6); c.lineTo(8, -114); c.stroke();
+  c.strokeStyle = shade(skin, -52);
+  c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(0.8, -108); c.lineTo(-0.8, -104); c.stroke();
   c.fillStyle = '#2b1c14';
   c.beginPath(); c.arc(-5, -109, 1.7, 0, Math.PI * 2); c.fill();
   c.beginPath(); c.arc(5, -109, 1.7, 0, Math.PI * 2); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.85)';
+  c.beginPath(); c.arc(-4.4, -109.7, 0.65, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(5.6, -109.7, 0.65, 0, Math.PI * 2); c.fill();
   c.strokeStyle = '#7a4630';
   c.lineWidth = 1.8;
   c.beginPath();
@@ -512,6 +566,198 @@ export function plantPot(c, x, y, s, leaf = '#3f7a4a', pot = '#a8542e') {
   c.fillStyle = shade(pot, 30);
   c.fillRect(-18, -24, 36, 6);
   c.restore();
+}
+
+// ---- densify helpers (v2): shared set dressing. Every helper is
+// unconditional and seeded, so both panels get pixel-identical dressing and
+// none of it can fake a tenth difference.
+
+// Subtle diamond wallpaper + picture rail over a wall band.
+export function wallpaper(c, y0, y1, tint = 'rgba(255,226,180,0.10)') {
+  c.save();
+  c.beginPath();
+  c.rect(0, y0, PANEL_W, y1 - y0);
+  c.clip();
+  c.fillStyle = tint;
+  for (let y = y0 + 14; y < y1; y += 34) {
+    for (let x = ((y / 34) % 2) * 20 + 10; x < PANEL_W; x += 40) {
+      c.save();
+      c.translate(x, y);
+      c.rotate(Math.PI / 4);
+      c.fillRect(-3.4, -3.4, 6.8, 6.8);
+      c.restore();
+    }
+  }
+  c.restore();
+  c.fillStyle = 'rgba(30,18,10,0.5)';
+  c.fillRect(0, y1 - 4, PANEL_W, 4);
+  c.fillStyle = 'rgba(255,226,180,0.28)';
+  c.fillRect(0, y1 - 7, PANEL_W, 2);
+}
+
+// A catenary of warm bulbs between two points (deck / carriage festoon).
+export function stringBulbs(c, x0, y0, x1, y1, sag, count, seed = 7) {
+  const r = rng(seed);
+  c.strokeStyle = 'rgba(18,16,32,0.85)';
+  c.lineWidth = 2;
+  c.beginPath();
+  c.moveTo(x0, y0);
+  c.quadraticCurveTo((x0 + x1) / 2, Math.max(y0, y1) + sag, x1, y1);
+  c.stroke();
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : i / (count - 1);
+    const x = x0 + (x1 - x0) * t;
+    const y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * sag * 0.94;
+    const warm = r() > 0.22;
+    glow(c, x, y + 7, 17, warm ? 'rgba(255,205,120,0.7)' : 'rgba(150,205,255,0.6)', 0.6);
+    c.strokeStyle = 'rgba(18,16,32,0.9)';
+    c.lineWidth = 2;
+    c.beginPath(); c.moveTo(x, y); c.lineTo(x, y + 4); c.stroke();
+    c.fillStyle = warm ? '#ffd98a' : '#a8d4ff';
+    c.beginPath(); c.arc(x, y + 8, 3.8, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    c.beginPath(); c.arc(x - 1.2, y + 6.6, 1.2, 0, Math.PI * 2); c.fill();
+  }
+}
+
+// Wall shelf crowded with jars, bottles and tins (seeded colours).
+export function shelf(c, x, y, w, seed = 5) {
+  const r = rng(seed);
+  const cols = ['#b0483e', '#2e6e5e', '#3e6fb0', '#e8a13c', '#7a4a8c', '#c97a3a', '#5e8c48'];
+  let cx = x + 6;
+  while (cx < x + w - 16) {
+    const bw = 13 + r() * 13;
+    const bh = 26 + r() * 24;
+    const col = cols[Math.floor(r() * cols.length)];
+    const g = c.createLinearGradient(cx, y - bh, cx + bw, y - bh);
+    g.addColorStop(0, shade(col, 42));
+    g.addColorStop(0.55, col);
+    g.addColorStop(1, shade(col, -42));
+    c.fillStyle = g;
+    roundRect(c, cx, y - bh, bw, bh, 3);
+    c.fill();
+    c.fillStyle = 'rgba(247,234,208,0.85)';
+    c.fillRect(cx + 2.4, y - bh * 0.62, bw - 4.8, bh * 0.3);
+    c.fillStyle = shade(col, -58);
+    c.fillRect(cx + bw * 0.28, y - bh - 5, bw * 0.44, 6);
+    c.fillStyle = 'rgba(255,255,255,0.4)';
+    c.fillRect(cx + 2, y - bh + 3, 2.6, bh - 8);
+    cx += bw + 5 + r() * 7;
+  }
+  shadowEllipse(c, x + w / 2, y + 9, w * 0.52, 5, 0.3);
+  shadedBox(c, x, y, w, 9, '#6a4a30', '#8a6242', '#422c1a', 3);
+  c.fillStyle = '#422c1a';
+  c.beginPath();
+  c.moveTo(x + 12, y + 9); c.lineTo(x + 26, y + 9); c.lineTo(x + 12, y + 26);
+  c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(x + w - 12, y + 9); c.lineTo(x + w - 26, y + 9); c.lineTo(x + w - 12, y + 26);
+  c.closePath(); c.fill();
+}
+
+// Small framed travel poster: gradient sky, sun, ridge, caption lines.
+export function poster(c, x, y, w, h, seed = 3, caption = '') {
+  const r = rng(seed);
+  shadedBox(c, x, y, w, h, '#e8d9b0', '#f7ead0', '#a89468', 3);
+  const hues = [['#7ab8d8', '#f2a65a'], ['#3a5e8c', '#e87a9a'], ['#2e6e5e', '#f2d98c'], ['#6a3d63', '#f28c5a']];
+  const [top, bot] = hues[Math.floor(r() * hues.length)];
+  const g = c.createLinearGradient(0, y + 5, 0, y + h * 0.72);
+  g.addColorStop(0, top);
+  g.addColorStop(1, bot);
+  c.fillStyle = g;
+  c.fillRect(x + 5, y + 5, w - 10, h * 0.66);
+  c.fillStyle = '#fff3c4';
+  c.beginPath();
+  c.arc(x + w * (0.3 + r() * 0.4), y + h * 0.3, w * 0.11, 0, Math.PI * 2);
+  c.fill();
+  c.fillStyle = 'rgba(38,54,48,0.9)';
+  c.beginPath();
+  c.moveTo(x + 5, y + h * 0.71);
+  c.lineTo(x + w * 0.38, y + h * 0.34);
+  c.lineTo(x + w * 0.62, y + h * 0.58);
+  c.lineTo(x + w * 0.8, y + h * 0.42);
+  c.lineTo(x + w - 5, y + h * 0.71);
+  c.closePath(); c.fill();
+  if (caption) {
+    c.fillStyle = '#5a4030';
+    c.font = `bold ${Math.max(9, Math.round(w * 0.16))}px Georgia, serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(caption, x + w / 2, y + h * 0.86);
+  } else {
+    c.fillStyle = 'rgba(90,64,48,0.7)';
+    c.fillRect(x + w * 0.24, y + h * 0.8, w * 0.52, 3.4);
+    c.fillRect(x + w * 0.34, y + h * 0.89, w * 0.32, 3);
+  }
+}
+
+// Plank floor with perspective seams and warm light streaks.
+export function plankFloor(c, y0, base, streak = 'rgba(255,205,120,0.20)') {
+  const g = c.createLinearGradient(0, y0, 0, PANEL_H);
+  g.addColorStop(0, shade(base, 30));
+  g.addColorStop(1, shade(base, -36));
+  c.fillStyle = g;
+  c.fillRect(0, y0, PANEL_W, PANEL_H - y0);
+  c.strokeStyle = 'rgba(16,10,6,0.5)';
+  c.lineWidth = 2;
+  for (let x = -60; x < PANEL_W + 60; x += 58) {
+    c.beginPath();
+    c.moveTo(x, PANEL_H);
+    c.lineTo(x + (300 - x) * 0.16, y0);
+    c.stroke();
+  }
+  for (let i = 1; i <= 3; i++) {
+    const y = y0 + (PANEL_H - y0) * (i / 3.4);
+    c.beginPath(); c.moveTo(0, y); c.lineTo(PANEL_W, y); c.stroke();
+  }
+  const r = rng(4242);
+  c.fillStyle = streak;
+  for (let i = 0; i < 16; i++) {
+    const x = r() * PANEL_W;
+    const y = y0 + 8 + r() * (PANEL_H - y0 - 16);
+    c.beginPath();
+    c.ellipse(x, y, 16 + r() * 34, 2.6 + r() * 2.4, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+}
+
+// Soft cloud wisps for sky bands.
+export function clouds(c, seed, count, yMax, tint = 'rgba(220,228,248,0.16)') {
+  const r = rng(seed);
+  c.fillStyle = tint;
+  for (let i = 0; i < count; i++) {
+    const x = r() * PANEL_W;
+    const y = 24 + r() * yMax;
+    const w = 46 + r() * 90;
+    for (const [dx, dy, rx] of [[0, 0, 0.5], [-0.32, 3, 0.34], [0.34, 4, 0.36], [0.05, -6, 0.3]]) {
+      c.beginPath();
+      c.ellipse(x + dx * w, y + dy, w * rx, 7 + r() * 6, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+}
+
+// Grass / flower foreground tufts along a baseline.
+export function tufts(c, y, seed = 9, leaf = '#4a7a42', bloom = null) {
+  const r = rng(seed);
+  for (let x = 6; x < PANEL_W; x += 15 + r() * 22) {
+    const h = 12 + r() * 20;
+    c.strokeStyle = shade(leaf, Math.floor(r() * 44) - 14);
+    c.lineWidth = 2.6;
+    c.lineCap = 'round';
+    for (const lean of [-6, 0, 6]) {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.quadraticCurveTo(x + lean * 0.4, y - h * 0.6, x + lean, y - h);
+      c.stroke();
+    }
+    if (bloom && r() > 0.55) {
+      c.fillStyle = bloom[Math.floor(r() * bloom.length)];
+      c.beginPath(); c.arc(x, y - h - 2, 3.6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#fff3c4';
+      c.beginPath(); c.arc(x, y - h - 2, 1.4, 0, Math.PI * 2); c.fill();
+    }
+  }
 }
 
 // Film grain + vignette over a finished panel: unifies the painting and

@@ -9,6 +9,7 @@ import {
   PANEL_W, PANEL_H, skyGradient, glow, shadowEllipse, roundRect, shadedBox,
   stars, moon, sunDisc, ridge, lampPost, person, shade, crate, sack,
   signBoard, cat, bird, pigeon, plantPot, finishPanel, text, rng,
+  wallpaper, stringBulbs, shelf, poster, plankFloor, clouds, tufts,
 } from './paint.js';
 
 function platformFloor(c, top, base, line) {
@@ -211,8 +212,14 @@ export function paintGambir(c, a, t) {
   c.fillStyle = '#f7ead0';
   roundRect(c, 222, 386, 9, 9, 2); c.fill();
   roundRect(c, 262, 386, 9, 9, 2); c.fill();
+  poster(c, 26, 258, 52, 74, 17, 'BROMO');
+  poster(c, 198, 112, 52, 74, 19, 'IJEN');
+  // queue of travellers with luggage along the platform
+  person(c, 292, 496, 0.88, { skin: '#8a5a3a', shirt: '#2e6e5e', pants: '#4a3a2c', hat: 'straw', pose: 'carry' });
+  shadedBox(c, 306, 462, 34, 34, '#7a4a8c', '#9a6ad8', '#523266', 5);
   person(c, 356, 490, 0.6, { skin: '#c98a5e', shirt: '#e8a13c', pants: '#3e6fb0', pose: 'point' });
   person(c, 566, 478, 0.94, { skin: '#8a5a3a', shirt: '#e8e2d4', pants: '#33334d', hat: 'cap', pose: 'stand', flip: true });
+  clouds(c, 23, 5, 120, 'rgba(255,190,160,0.16)');
   pigeon(c, 330, 496, 1);
   if (!a('pigeon')) pigeon(c, 388, 488, 0.9, '#8a97b5');
   plantPot(c, 24, 500, 0.9);
@@ -223,9 +230,55 @@ export function paintGambir(c, a, t) {
 // STOP 6 — Ketapang ferry deck, 03:30. Sea, lighthouse, life ring, gulls.
 export function paintFerry(c, a, t) {
   skyGradient(c, [[0, '#101736'], [0.5, '#1d2a52'], [0.78, '#2e4470'], [1, '#16264a']]);
-  stars(c, 61, 90, 260);
+  stars(c, 61, 150, 280);
+  // milky-way band + cloud wisps fill the empty sky
+  c.save();
+  c.translate(300, 96);
+  c.rotate(-0.42);
+  const mw = c.createLinearGradient(0, -34, 0, 34);
+  mw.addColorStop(0, 'rgba(180,200,255,0)');
+  mw.addColorStop(0.5, 'rgba(180,200,255,0.13)');
+  mw.addColorStop(1, 'rgba(180,200,255,0)');
+  c.fillStyle = mw;
+  c.fillRect(-360, -34, 720, 68);
+  c.restore();
+  clouds(c, 63, 7, 190, 'rgba(160,180,230,0.13)');
   moon(c, 118, 82, 26);
+  // distant gull flock, far shore lights
+  bird(c, 196, 58, 0.7, '#8fa4cc', t * 5 + 1);
+  bird(c, 228, 72, 0.6, '#7d94c0', t * 5 + 3);
+  bird(c, 420, 52, 0.65, '#8fa4cc', t * 5 + 5);
   ridge(c, 71, 330, 60, '#1a2444', 'rgba(140,180,255,0.35)');
+  const shore = rng(73);
+  for (let i = 0; i < 22; i++) {
+    c.fillStyle = shore() > 0.4 ? 'rgba(255,205,120,0.85)' : 'rgba(170,210,255,0.8)';
+    c.beginPath();
+    c.arc(14 + shore() * 572, 316 + shore() * 14, 1.7, 0, Math.PI * 2);
+    c.fill();
+  }
+  // a small fishing boat with a lantern, left water
+  c.fillStyle = '#141e38';
+  c.beginPath();
+  c.moveTo(24, 352); c.lineTo(96, 352); c.lineTo(82, 368); c.lineTo(38, 368);
+  c.closePath(); c.fill();
+  c.strokeStyle = '#141e38';
+  c.lineWidth = 3.4;
+  c.beginPath(); c.moveTo(60, 352); c.lineTo(60, 316); c.stroke();
+  c.beginPath(); c.moveTo(60, 318); c.lineTo(88, 348); c.lineTo(60, 348);
+  c.closePath();
+  c.fillStyle = 'rgba(216,226,244,0.75)';
+  c.fill();
+  glow(c, 44, 340, 26, 'rgba(255,190,100,0.75)', 0.8);
+  c.fillStyle = '#ffb85e';
+  c.beginPath(); c.arc(44, 340, 4, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(255,205,120,0.5)';
+  c.lineWidth = 2.4;
+  for (let i = 0; i < 3; i++) {
+    c.beginPath();
+    c.moveTo(30 + i * 6, 376 + i * 8);
+    c.lineTo(62 + i * 4, 376 + i * 8);
+    c.stroke();
+  }
   // sea
   const sea = c.createLinearGradient(0, 330, 0, PANEL_H);
   sea.addColorStop(0, '#1d3a66');
@@ -300,6 +353,30 @@ export function paintFerry(c, a, t) {
   c.beginPath();
   c.moveTo(486, 104); c.lineTo(508, 86); c.lineTo(530, 104);
   c.closePath(); c.fill();
+  // lighthouse gallery rail, tower windows, door, foam at the rock
+  c.strokeStyle = 'rgba(216,232,244,0.8)';
+  c.lineWidth = 2;
+  c.beginPath(); c.moveTo(484, 140); c.lineTo(532, 140); c.stroke();
+  for (let x = 488; x <= 532; x += 8) {
+    c.beginPath(); c.moveTo(x, 140); c.lineTo(x, 150); c.stroke();
+  }
+  for (const wy of [186, 252]) {
+    c.fillStyle = '#ffd98a';
+    roundRect(c, 500, wy, 16, 22, 6); c.fill();
+    c.strokeStyle = '#7a3a2e';
+    c.lineWidth = 2.2;
+    roundRect(c, 500, wy, 16, 22, 6); c.stroke();
+  }
+  c.fillStyle = '#2c2118';
+  roundRect(c, 498, 292, 20, 34, 8); c.fill();
+  c.strokeStyle = 'rgba(220,238,255,0.55)';
+  c.lineWidth = 2.6;
+  for (const [fx, fw] of [[448, 46], [516, 62], [470, 34]]) {
+    c.beginPath();
+    c.moveTo(fx, 362);
+    c.quadraticCurveTo(fx + fw / 2, 356, fx + fw, 362);
+    c.stroke();
+  }
   // the ferry: hull, superstructure, lit windows
   shadowEllipse(c, 310, 428, 190, 13, 0.45);
   c.fillStyle = '#274068';
@@ -341,10 +418,38 @@ export function paintFerry(c, a, t) {
     c.fillStyle = dark ? '#3a4666' : '#ffd98a';
     if (!dark) glow(c, wx + 13, 300, 26, 'rgba(255,205,120,0.55)', 0.6);
     roundRect(c, wx, 284, 26, 32, 5); c.fill();
+    // passenger silhouettes in the lit windows (never the diff window)
+    if (i !== 2) {
+      c.fillStyle = 'rgba(58,42,48,0.9)';
+      c.beginPath(); c.arc(wx + 13, 302, 7, 0, Math.PI * 2); c.fill();
+      c.beginPath();
+      c.ellipse(wx + 13, 316, 10, 7, 0, Math.PI, 0);
+      c.fill();
+    }
     c.strokeStyle = '#274068';
     c.lineWidth = 2.4;
     roundRect(c, wx, 284, 26, 32, 5); c.stroke();
+    c.beginPath(); c.moveTo(wx + 13, 284); c.lineTo(wx + 13, 316); c.stroke();
   }
+  // cabin door, route board and a spare life ring on the cabin wall
+  shadedBox(c, 392, 282, 26, 68, '#274068', '#3a5e8c', '#16264a', 5);
+  c.fillStyle = '#ffe9b0';
+  roundRect(c, 397, 290, 16, 24, 4); c.fill();
+  c.fillStyle = '#f4d98c';
+  c.beginPath(); c.arc(412, 322, 3.2, 0, Math.PI * 2); c.fill();
+  signBoard(c, 204, 326, 182, 24, 'KETAPANG → GILIMANUK', '#173a5e', '#f7ead0', 12);
+  c.fillStyle = '#f2ede0';
+  c.beginPath(); c.arc(208, 230, 14, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#c65b4a';
+  for (let i = 0; i < 4; i++) {
+    c.save();
+    c.translate(208, 230);
+    c.rotate((i / 4) * Math.PI * 2 + 0.4);
+    c.fillRect(6, -4.4, 9, 8.8);
+    c.restore();
+  }
+  c.fillStyle = '#e8e2d4';
+  c.beginPath(); c.arc(208, 230, 6.4, 0, Math.PI * 2); c.fill();
   // funnel with smoke
   shadedBox(c, 372, 196, 34, 52, '#c65b4a', '#e07a63', '#8c3a2e', 4);
   c.fillStyle = 'rgba(220,228,244,0.5)';
@@ -353,19 +458,20 @@ export function paintFerry(c, a, t) {
     c.arc(396 + i * 17, 186 - i * 13, 9 + i * 4, 0, Math.PI * 2);
     c.fill();
   }
-  // deck foreground
-  const deck = c.createLinearGradient(0, 438, 0, PANEL_H);
-  deck.addColorStop(0, '#66503c');
-  deck.addColorStop(1, '#3e2e22');
-  c.fillStyle = deck;
-  c.fillRect(0, 438, PANEL_W, PANEL_H - 438);
-  c.strokeStyle = 'rgba(0,0,0,0.45)';
-  c.lineWidth = 2;
-  for (let x = 0; x < PANEL_W; x += 52) {
-    c.beginPath(); c.moveTo(x, 438); c.lineTo(x - 14, PANEL_H); c.stroke();
-  }
+  // deck foreground: planks with lantern-light streaks, foam at the hull
+  plankFloor(c, 438, '#66503c', 'rgba(255,205,120,0.16)');
   c.fillStyle = '#6a5138';
   c.fillRect(0, 432, PANEL_W, 9);
+  c.strokeStyle = 'rgba(220,238,255,0.5)';
+  c.lineWidth = 2.6;
+  for (const [fx, fw] of [[150, 90], [268, 120], [412, 70]]) {
+    c.beginPath();
+    c.moveTo(fx, 430);
+    c.quadraticCurveTo(fx + fw / 2, 424, fx + fw, 430);
+    c.stroke();
+  }
+  // festoon bulbs strung from the life-ring post to the flag pole
+  stringBulbs(c, 96, 208, 452, 182, 44, 13, 67);
   // life ring on its post (diff: stripe colour)
   c.strokeStyle = '#3a3a52';
   c.lineWidth = 6;
@@ -422,15 +528,71 @@ export function paintFerry(c, a, t) {
   shadedBox(c, 242, 408, 20, 26, '#ffd98a', '#fff3c4', '#c89850', 4);
   crate(c, 484, 388, 72, 64, '#9a6b42', a('crate2') ? 'BALI' : 'JAVA');
   crate(c, 36, 448, 66, 54, '#8a5f3a');
+  crate(c, 48, 412, 44, 36, '#a87a4c', 'TEH');
   sack(c, 300, 452, 48, 54, '#a89a7a');
   cat(c, 392, 492, 0.9, '#4a4a5e');
+  // barrels + coiled rope by the rail
+  for (const bx of [442, 472]) {
+    shadowEllipse(c, bx + 13, 502, 17, 5, 0.35);
+    const bg2 = c.createLinearGradient(bx, 0, bx + 26, 0);
+    bg2.addColorStop(0, '#8a6242');
+    bg2.addColorStop(0.5, '#a87a4c');
+    bg2.addColorStop(1, '#5e4630');
+    c.fillStyle = bg2;
+    c.beginPath();
+    c.ellipse(bx + 13, 478, 15, 24, 0, 0, Math.PI * 2);
+    c.fill();
+    c.strokeStyle = 'rgba(40,26,16,0.7)';
+    c.lineWidth = 3;
+    for (const by of [462, 478, 494]) {
+      c.beginPath();
+      c.ellipse(bx + 13, by, 15, 4.6, 0, 0, Math.PI);
+      c.stroke();
+    }
+  }
+  c.strokeStyle = '#c4a06e';
+  c.lineWidth = 6;
+  for (let i = 0; i < 3; i++) {
+    c.beginPath();
+    c.ellipse(140, 496 - i * 8, 30 - i * 5, 10 - i * 1.8, 0, 0, Math.PI * 2);
+    c.stroke();
+  }
+  // fellow passengers: a kid pointing at the lighthouse, a woman with a
+  // basket waiting by the crates (identical in both panels)
+  person(c, 164, 512, 0.62, { skin: '#c98a5e', shirt: '#e8c85a', pants: '#b0483e', pose: 'point' });
+  person(c, 572, 514, 0.92, { skin: '#a86a42', shirt: '#2e6e5e', pants: '#7a4a3a', skirt: true, hat: 'scarf', hatColor: '#e87a9a', pose: 'carry', flip: true });
+  // foreground rail across the very bottom of the deck
+  c.fillStyle = 'rgba(24,28,48,0.92)';
+  c.fillRect(0, 508, PANEL_W, 5);
+  for (let x = 18; x < PANEL_W; x += 54) c.fillRect(x, 508, 5, 12);
   finishPanel(c);
 }
 
 // STOP 7 — Banyuwangi at dawn. Terraces, volcano, the conductor found.
 export function paintDawn(c, a, t) {
   skyGradient(c, [[0, '#3a4a8c'], [0.4, '#c65b7a'], [0.66, '#f28c5a'], [0.84, '#ffd98a'], [1, '#f7c873']]);
+  clouds(c, 93, 8, 170, 'rgba(255,205,190,0.22)');
+  clouds(c, 95, 5, 90, 'rgba(255,240,220,0.18)');
+  // sun rays fanning over the ridge
+  c.save();
+  c.translate(300, 316);
+  c.globalAlpha = 0.10;
+  c.fillStyle = '#fff3c4';
+  for (let i = 0; i < 9; i++) {
+    const ang = Math.PI + (i / 8) * Math.PI;
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.lineTo(Math.cos(ang - 0.05) * 430, Math.sin(ang - 0.05) * 430);
+    c.lineTo(Math.cos(ang + 0.05) * 430, Math.sin(ang + 0.05) * 430);
+    c.closePath(); c.fill();
+  }
+  c.restore();
   sunDisc(c, 300, 316, 40);
+  // distant bird flock heading home
+  bird(c, 96, 64, 0.7, '#453c5e', t * 5 + 1);
+  bird(c, 128, 80, 0.6, '#51466e', t * 5 + 3);
+  bird(c, 520, 56, 0.65, '#453c5e', t * 5 + 2);
+  bird(c, 552, 74, 0.55, '#51466e', t * 5 + 4);
   // volcano with smoke puff (diff: puff gone)
   c.fillStyle = '#5e4a6e';
   c.beginPath();
@@ -448,7 +610,39 @@ export function paintDawn(c, a, t) {
       c.fill();
     }
   }
+  // volcano contour shading + tree speckle on the lit slope
+  c.strokeStyle = 'rgba(255,205,170,0.28)';
+  c.lineWidth = 2.4;
+  for (const [x0, y0, x1, y1] of [[420, 190, 520, 300], [446, 160, 548, 316], [398, 228, 486, 330]]) {
+    c.beginPath();
+    c.moveTo(x0, y0);
+    c.quadraticCurveTo((x0 + x1) / 2 + 16, (y0 + y1) / 2, x1, y1);
+    c.stroke();
+  }
+  const slope = rng(97);
+  c.fillStyle = 'rgba(52,84,58,0.75)';
+  for (let i = 0; i < 30; i++) {
+    const fx = 380 + slope() * 190;
+    const fy = 210 + slope() * 122;
+    c.beginPath();
+    c.arc(fx, fy, 3 + slope() * 5, 0, Math.PI * 2);
+    c.fill();
+  }
   ridge(c, 91, 356, 40, '#4a5e52', 'rgba(255,217,138,0.55)');
+  // village rooftops with dawn-lit windows along the ridge, right side
+  for (const [hx, hy, hw] of [[452, 322, 40], [500, 312, 34], [540, 326, 44], [414, 334, 30]]) {
+    c.fillStyle = '#3e3a52';
+    c.fillRect(hx, hy, hw, 26);
+    c.fillStyle = '#8c4638';
+    c.beginPath();
+    c.moveTo(hx - 5, hy);
+    c.lineTo(hx + hw / 2, hy - 17);
+    c.lineTo(hx + hw + 5, hy);
+    c.closePath(); c.fill();
+    c.fillStyle = '#ffd98a';
+    c.fillRect(hx + hw * 0.22, hy + 8, 8, 10);
+    c.fillRect(hx + hw * 0.62, hy + 8, 8, 10);
+  }
   // dawn birds (diff: middle missing)
   bird(c, 192, 106, 1.1, '#3a3350', t * 5);
   if (!a('birds')) bird(c, 220, 118, 0.95, '#453c5e', t * 5 + 2);
@@ -609,5 +803,63 @@ export function paintDawn(c, a, t) {
     c.fill();
   }
   plantPot(c, 566, 516, 0.85);
+  // terrace seedling rows + water sparkle on the right tiers (the shine
+  // difference lives on the left paddy; this dressing never touches it)
+  const seed = rng(101);
+  c.fillStyle = 'rgba(220,255,200,0.55)';
+  for (let i = 0; i < 46; i++) {
+    const x = 268 + seed() * 322;
+    const y = 392 + seed() * 96;
+    c.beginPath();
+    c.ellipse(x, y, 2.2, 4.4, 0, 0, Math.PI * 2);
+    c.fill();
+  }
+  c.strokeStyle = 'rgba(255,240,200,0.5)';
+  c.lineWidth = 2.4;
+  for (const [x, y, w] of [[330, 420, 54], [452, 446, 66], [392, 474, 48]]) {
+    c.beginPath();
+    c.moveTo(x, y);
+    c.quadraticCurveTo(x + w / 2, y - 3.4, x + w, y);
+    c.stroke();
+  }
+  // platform bench with suitcases + a still-lit lamp, left of Pak Wiryo
+  lampPost(c, 206, 470, 128, true, '#ffe2a8');
+  shadowEllipse(c, 252, 488, 52, 8, 0.35);
+  c.fillStyle = '#6a4a30';
+  for (let i = 0; i < 3; i++) c.fillRect(214, 456 + i * 8, 78, 5.4);
+  c.fillStyle = '#4a3220';
+  c.fillRect(222, 478, 8, 16);
+  c.fillRect(274, 478, 8, 16);
+  shadedBox(c, 226, 424, 46, 32, '#8a5a34', '#a87a4c', '#5e3c20', 5);
+  c.strokeStyle = '#3a2a1a';
+  c.lineWidth = 3;
+  c.beginPath(); c.arc(249, 424, 10, Math.PI, 0); c.stroke();
+  c.fillStyle = '#f2e4c4';
+  c.fillRect(236, 436, 12, 9);
+  c.fillRect(256, 436, 12, 9);
+  // fellow travellers: a woman with a basket, a kid waving back
+  person(c, 40, 516, 0.94, { skin: '#a86a42', shirt: '#c65b7a', pants: '#5e3a5e', skirt: true, hat: 'scarf', hatColor: '#f2d98c', pose: 'carry' });
+  c.fillStyle = '#b8875e';
+  c.beginPath();
+  c.moveTo(56, 470); c.lineTo(82, 470); c.lineTo(76, 492); c.lineTo(62, 492);
+  c.closePath(); c.fill();
+  c.fillStyle = '#e8a13c';
+  for (const dx of [62, 70, 77]) {
+    c.beginPath(); c.arc(dx, 468, 5, 0, Math.PI * 2); c.fill();
+  }
+  person(c, 416, 510, 0.6, { skin: '#c98a5e', shirt: '#3e6fb0', pants: '#e8a13c', pose: 'wave' });
+  // banana leaves framing the corners + flower tufts along the bottom
+  c.strokeStyle = '#3f7a4a';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  for (const [x0, dir] of [[-6, 1], [606, -1]]) {
+    for (const lift of [0, 26, 52]) {
+      c.beginPath();
+      c.moveTo(x0, 520);
+      c.quadraticCurveTo(x0 + dir * 44, 470 - lift, x0 + dir * (74 - lift * 0.4), 428 - lift);
+      c.stroke();
+    }
+  }
+  tufts(c, 518, 103, '#527e40', ['#e87a9a', '#f2d98c', '#ffffff']);
   finishPanel(c);
 }
