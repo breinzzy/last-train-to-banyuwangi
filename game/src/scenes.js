@@ -1,9 +1,13 @@
 // scenes.js — the campaign: 7 stops on the night train from Gambir to
-// Banyuwangi, 9 differences per stop (63 in all), one witness per stop and
+// Banyuwangi, 15 differences per stop (105 in all), one witness per stop and
 // one clue per stop about Pak Wiryo, the conductor who vanished at 21:40.
-// Difference coordinates are panel-local (600 x 520); the painters in
-// art-stations.js and art-cars.js draw the altered detail at exactly these
-// points when the right-hand panel is rendered.
+// Nine differences a stop are painted into the scene itself; six cruel ones
+// (ids starting x-) are the set dressing in art-details.js. Every difference
+// carries a tell kind — COLOUR, VANISHED, WORDS, DARK or FLIPPED — and the
+// HUD ledger counts how many of each kind are still unfound, so the hunt
+// narrows by deduction as well as by eye. Coordinates are panel-local
+// (600 x 520); painters draw the altered detail at exactly these points on
+// the right-hand panel.
 
 export const SCENES = [
   {
@@ -14,17 +18,23 @@ export const SCENES = [
     witness: 'Mbok Sari, tea seller',
     quote: '“Pak Wiryo bought two teas, Nak. Two. Then the whistle blew and he was gone.”',
     clue: 'CLUE 1 — Two teas. The conductor was expecting company.',
-    seconds: 150,
+    seconds: 205,
     diffs: [
-      { id: 'clock', x: 92, y: 122, r: 36, label: 'station clock reads 21:55' },
-      { id: 'poster', x: 60, y: 198, r: 34, label: 'poster says BALI, not JAVA' },
-      { id: 'lamp', x: 262, y: 292, r: 34, label: 'platform lamp is dark' },
-      { id: 'teapot', x: 243, y: 388, r: 30, label: 'teapot turned blue' },
-      { id: 'crate', x: 82, y: 428, r: 36, label: 'crate stencilled KOPI' },
-      { id: 'passenger', x: 432, y: 238, r: 34, label: 'passenger missing from window' },
-      { id: 'platform', x: 522, y: 112, r: 30, label: 'platform sign says 9' },
-      { id: 'suitcase', x: 482, y: 430, r: 36, label: 'suitcase turned green' },
-      { id: 'pigeon', x: 388, y: 482, r: 30, label: 'second pigeon is gone' },
+      { id: 'clock', x: 92, y: 122, r: 36, kind: 'WORDS', label: 'station clock reads 21:55' },
+      { id: 'poster', x: 60, y: 198, r: 34, kind: 'WORDS', label: 'poster says BALI, not JAVA' },
+      { id: 'lamp', x: 262, y: 292, r: 34, kind: 'DARK', label: 'platform lamp is dark' },
+      { id: 'teapot', x: 243, y: 388, r: 30, kind: 'COLOUR', label: 'teapot turned blue' },
+      { id: 'crate', x: 82, y: 428, r: 36, kind: 'WORDS', label: 'crate stencilled KOPI' },
+      { id: 'passenger', x: 432, y: 238, r: 34, kind: 'VANISHED', label: 'passenger missing from window' },
+      { id: 'platform', x: 522, y: 112, r: 30, kind: 'WORDS', label: 'platform sign says 9' },
+      { id: 'suitcase', x: 482, y: 430, r: 36, kind: 'COLOUR', label: 'suitcase turned green' },
+      { id: 'pigeon', x: 388, y: 482, r: 30, kind: 'VANISHED', label: 'second pigeon is gone' },
+      { id: 'x-sign', x: 140, y: 72, r: 30, kind: 'WORDS', label: 'hanging sign reads JALUR 5' },
+      { id: 'x-cat', x: 368, y: 448, r: 28, kind: 'VANISHED', label: 'bench cat is gone' },
+      { id: 'x-plant', x: 566, y: 474, r: 26, kind: 'COLOUR', label: 'platform plant turned violet' },
+      { id: 'x-bottles', x: 430, y: 440, r: 28, kind: 'VANISHED', label: 'middle bottle is missing' },
+      { id: 'x-pennant', x: 300, y: 152, r: 28, kind: 'FLIPPED', label: 'red pennant flies the other way' },
+      { id: 'x-board', x: 262, y: 220, r: 32, kind: 'WORDS', label: 'timetable row reads 23:05 SLEEPER' },
     ],
   },
   {
@@ -35,17 +45,23 @@ export const SCENES = [
     witness: 'Bimo, dining-car waiter',
     quote: '“He ordered nasi goreng for two, paid, and never sat down. The second plate is still warm.”',
     clue: 'CLUE 2 — A second plate, paid for. He meant to come back.',
-    seconds: 140,
+    seconds: 196,
     diffs: [
-      { id: 'menu', x: 490, y: 178, r: 38, label: 'menu price changed to 15' },
-      { id: 'shade', x: 300, y: 88, r: 32, label: 'middle lamp shade turned red' },
-      { id: 'moon', x: 526, y: 88, r: 32, label: 'moon missing from the window' },
-      { id: 'curtain', x: 76, y: 150, r: 32, label: 'left curtain is gone' },
-      { id: 'picture', x: 300, y: 168, r: 32, label: 'framed print hangs crooked' },
-      { id: 'egg', x: 148, y: 388, r: 32, label: 'fried egg missing from the plate' },
-      { id: 'bowtie', x: 300, y: 402, r: 30, label: 'bow tie turned green' },
-      { id: 'flower', x: 438, y: 358, r: 30, label: 'table flower turned violet' },
-      { id: 'steam', x: 512, y: 388, r: 30, label: 'teapot steam is gone' },
+      { id: 'menu', x: 490, y: 178, r: 38, kind: 'WORDS', label: 'menu price changed to 15' },
+      { id: 'shade', x: 300, y: 88, r: 32, kind: 'COLOUR', label: 'middle lamp shade turned red' },
+      { id: 'moon', x: 526, y: 88, r: 32, kind: 'VANISHED', label: 'moon missing from the window' },
+      { id: 'curtain', x: 76, y: 150, r: 32, kind: 'VANISHED', label: 'left curtain is gone' },
+      { id: 'picture', x: 300, y: 168, r: 32, kind: 'FLIPPED', label: 'framed print hangs crooked' },
+      { id: 'egg', x: 148, y: 388, r: 32, kind: 'VANISHED', label: 'fried egg missing from the plate' },
+      { id: 'bowtie', x: 300, y: 402, r: 30, kind: 'COLOUR', label: 'bow tie turned green' },
+      { id: 'flower', x: 438, y: 358, r: 30, kind: 'COLOUR', label: 'table flower turned violet' },
+      { id: 'steam', x: 512, y: 388, r: 30, kind: 'VANISHED', label: 'teapot steam is gone' },
+      { id: 'x-clock', x: 200, y: 140, r: 28, kind: 'WORDS', label: 'dining-car clock shows a later hour' },
+      { id: 'x-plant', x: 566, y: 472, r: 26, kind: 'COLOUR', label: 'corner plant turned pink' },
+      { id: 'x-cat', x: 118, y: 486, r: 28, kind: 'VANISHED', label: 'floor cat is gone' },
+      { id: 'x-lantern', x: 408, y: 140, r: 28, kind: 'DARK', label: 'hanging lantern is dark' },
+      { id: 'x-poster', x: 408, y: 300, r: 30, kind: 'WORDS', label: 'travel poster says BROMO' },
+      { id: 'x-suitcase', x: 368, y: 490, r: 30, kind: 'COLOUR', label: 'aisle suitcase turned green' },
     ],
   },
   {
@@ -56,17 +72,23 @@ export const SCENES = [
     witness: 'Tini, night attendant',
     quote: '“His bunk was made, his cap on the hook, his book open. Nobody sleeps like that, Mas.”',
     clue: 'CLUE 3 — Cap left behind. He did not plan to leave the train.',
-    seconds: 132,
+    seconds: 188,
     diffs: [
-      { id: 'capbadge', x: 300, y: 128, r: 30, label: 'badge missing from the cap' },
-      { id: 'readlamp', x: 118, y: 196, r: 30, label: 'reading lamp is dark' },
-      { id: 'curtainstripe', x: 474, y: 248, r: 36, label: 'curtain lost its gold stripe' },
-      { id: 'book', x: 196, y: 352, r: 32, label: 'book cover turned red' },
-      { id: 'slipper', x: 388, y: 478, r: 30, label: 'one slipper is gone' },
-      { id: 'alarm', x: 512, y: 356, r: 30, label: 'alarm clock shows 4:00' },
-      { id: 'blanket', x: 140, y: 314, r: 36, label: 'blanket turned teal' },
-      { id: 'tag', x: 453, y: 118, r: 30, label: 'luggage tag is blank' },
-      { id: 'teddy', x: 96, y: 128, r: 30, label: 'teddy lost an ear' },
+      { id: 'capbadge', x: 300, y: 128, r: 30, kind: 'VANISHED', label: 'badge missing from the cap' },
+      { id: 'readlamp', x: 118, y: 196, r: 30, kind: 'DARK', label: 'reading lamp is dark' },
+      { id: 'curtainstripe', x: 474, y: 248, r: 36, kind: 'VANISHED', label: 'curtain lost its gold stripe' },
+      { id: 'book', x: 196, y: 352, r: 32, kind: 'COLOUR', label: 'book cover turned red' },
+      { id: 'slipper', x: 388, y: 478, r: 30, kind: 'VANISHED', label: 'one slipper is gone' },
+      { id: 'alarm', x: 512, y: 356, r: 30, kind: 'WORDS', label: 'alarm clock shows 4:00' },
+      { id: 'blanket', x: 140, y: 314, r: 36, kind: 'COLOUR', label: 'blanket turned teal' },
+      { id: 'tag', x: 453, y: 118, r: 30, kind: 'WORDS', label: 'luggage tag is blank' },
+      { id: 'teddy', x: 96, y: 128, r: 30, kind: 'VANISHED', label: 'teddy lost an ear' },
+      { id: 'x-sign', x: 300, y: 368, r: 30, kind: 'WORDS', label: 'car sign reads GERBONG 9' },
+      { id: 'x-lantern', x: 196, y: 118, r: 28, kind: 'DARK', label: 'hanging lantern is dark' },
+      { id: 'x-plant', x: 52, y: 474, r: 26, kind: 'COLOUR', label: 'corner plant turned blue' },
+      { id: 'x-cat', x: 430, y: 486, r: 28, kind: 'VANISHED', label: 'floor cat is gone' },
+      { id: 'x-pennant', x: 392, y: 186, r: 28, kind: 'FLIPPED', label: 'violet pennant flies the other way' },
+      { id: 'x-suitcase', x: 320, y: 492, r: 30, kind: 'COLOUR', label: 'floor suitcase turned red' },
     ],
   },
   {
@@ -77,17 +99,23 @@ export const SCENES = [
     witness: 'Joko, baggage handler',
     quote: '“Somebody moved the big crate, boss. And Si Belang only purrs for one man on this train.”',
     clue: 'CLUE 4 — The cat knows him. He was here after midnight.',
-    seconds: 124,
+    seconds: 180,
     diffs: [
-      { id: 'bell', x: 418, y: 300, r: 28, label: 'cat lost its bell' },
-      { id: 'label', x: 128, y: 250, r: 36, label: 'crate label reads SURABAYA' },
-      { id: 'lantern', x: 300, y: 110, r: 32, label: 'hanging lantern is dark' },
-      { id: 'sacks', x: 536, y: 440, r: 40, label: 'one sack is missing' },
-      { id: 'scale', x: 210, y: 330, r: 32, label: 'scale needle swung over' },
-      { id: 'rope', x: 96, y: 452, r: 34, label: 'rope coil lost a loop' },
-      { id: 'arrow', x: 300, y: 392, r: 34, label: 'stencilled arrow flipped' },
-      { id: 'padlock', x: 472, y: 196, r: 28, label: 'padlock hangs open' },
-      { id: 'bicycle', x: 178, y: 124, r: 34, label: 'bicycle bell is gone' },
+      { id: 'bell', x: 418, y: 300, r: 28, kind: 'VANISHED', label: 'cat lost its bell' },
+      { id: 'label', x: 128, y: 250, r: 36, kind: 'WORDS', label: 'crate label reads SURABAYA' },
+      { id: 'lantern', x: 300, y: 110, r: 32, kind: 'DARK', label: 'hanging lantern is dark' },
+      { id: 'sacks', x: 536, y: 440, r: 40, kind: 'VANISHED', label: 'one sack is missing' },
+      { id: 'scale', x: 210, y: 330, r: 32, kind: 'FLIPPED', label: 'scale needle swung over' },
+      { id: 'rope', x: 96, y: 452, r: 34, kind: 'VANISHED', label: 'rope coil lost a loop' },
+      { id: 'arrow', x: 300, y: 392, r: 34, kind: 'FLIPPED', label: 'stencilled arrow flipped' },
+      { id: 'padlock', x: 472, y: 196, r: 28, kind: 'FLIPPED', label: 'padlock hangs open' },
+      { id: 'bicycle', x: 178, y: 124, r: 34, kind: 'VANISHED', label: 'bicycle bell is gone' },
+      { id: 'x-sign', x: 300, y: 196, r: 30, kind: 'WORDS', label: 'warning sign reads AWAS API' },
+      { id: 'x-clock', x: 196, y: 72, r: 27, kind: 'WORDS', label: 'baggage clock shows a later hour' },
+      { id: 'x-umbrella', x: 578, y: 486, r: 28, kind: 'COLOUR', label: 'corner umbrella turned teal' },
+      { id: 'x-bottles', x: 356, y: 82, r: 28, kind: 'VANISHED', label: 'middle bottle is missing' },
+      { id: 'x-pennant', x: 176, y: 286, r: 28, kind: 'FLIPPED', label: 'green pennant flies the other way' },
+      { id: 'x-hatstand', x: 492, y: 486, r: 28, kind: 'COLOUR', label: 'stand umbrella turned violet' },
     ],
   },
   {
@@ -98,17 +126,23 @@ export const SCENES = [
     witness: 'Pak Darto, engineer',
     quote: '“Wiryo rode up here an hour ago, asked about the Ketapang ferry, then climbed back. Ask the sea, Nak.”',
     clue: 'CLUE 5 — He asked about the ferry. He is heading for the water.',
-    seconds: 116,
+    seconds: 172,
     diffs: [
-      { id: 'gauge', x: 150, y: 140, r: 34, label: 'pressure needle dropped' },
-      { id: 'signal', x: 468, y: 168, r: 32, label: 'signal turned red' },
-      { id: 'firebox', x: 300, y: 368, r: 42, label: 'firebox door is shut' },
-      { id: 'lever', x: 440, y: 364, r: 40, label: 'regulator lever moved a notch' },
-      { id: 'mug', x: 96, y: 330, r: 28, label: 'enamel mug turned yellow' },
-      { id: 'scarf', x: 160, y: 398, r: 34, label: 'engineer scarf turned blue' },
-      { id: 'valve', x: 512, y: 300, r: 30, label: 'valve wheel turned green' },
-      { id: 'shovel', x: 508, y: 452, r: 34, label: 'coal shovel is gone' },
-      { id: 'plate', x: 300, y: 96, r: 32, label: 'cab plate reads 24, not 42' },
+      { id: 'gauge', x: 150, y: 140, r: 34, kind: 'FLIPPED', label: 'pressure needle dropped' },
+      { id: 'signal', x: 468, y: 168, r: 32, kind: 'COLOUR', label: 'signal turned red' },
+      { id: 'firebox', x: 300, y: 368, r: 42, kind: 'DARK', label: 'firebox door is shut' },
+      { id: 'lever', x: 440, y: 364, r: 40, kind: 'FLIPPED', label: 'regulator lever moved a notch' },
+      { id: 'mug', x: 96, y: 330, r: 28, kind: 'COLOUR', label: 'enamel mug turned yellow' },
+      { id: 'scarf', x: 160, y: 398, r: 34, kind: 'COLOUR', label: 'engineer scarf turned blue' },
+      { id: 'valve', x: 512, y: 300, r: 30, kind: 'COLOUR', label: 'valve wheel turned green' },
+      { id: 'shovel', x: 508, y: 452, r: 34, kind: 'VANISHED', label: 'coal shovel is gone' },
+      { id: 'plate', x: 300, y: 96, r: 32, kind: 'WORDS', label: 'cab plate reads 24, not 42' },
+      { id: 'x-sign', x: 300, y: 212, r: 30, kind: 'WORDS', label: 'cab sign reads AWAS API' },
+      { id: 'x-lantern', x: 140, y: 242, r: 28, kind: 'DARK', label: 'hanging lantern is dark' },
+      { id: 'x-cat', x: 452, y: 482, r: 28, kind: 'VANISHED', label: 'coal-pile cat is gone' },
+      { id: 'x-clock', x: 196, y: 250, r: 28, kind: 'WORDS', label: 'cab clock shows a later hour' },
+      { id: 'x-pennant', x: 552, y: 196, r: 28, kind: 'FLIPPED', label: 'red pennant flies the other way' },
+      { id: 'x-suitcase', x: 214, y: 490, r: 30, kind: 'COLOUR', label: 'floor suitcase turned violet' },
     ],
   },
   {
@@ -119,17 +153,23 @@ export const SCENES = [
     witness: 'Ratna, ferry deckhand',
     quote: '“A conductor with two teas crossed on the last boat, Mas. Said the second one was for sunrise.”',
     clue: 'CLUE 6 — Two teas, one sunrise. He is waiting on the far shore.',
-    seconds: 108,
+    seconds: 164,
     diffs: [
-      { id: 'lifering', x: 96, y: 250, r: 36, label: 'life ring stripes turned blue' },
-      { id: 'beam', x: 508, y: 120, r: 38, label: 'lighthouse beam is dark' },
-      { id: 'gull', x: 330, y: 96, r: 30, label: 'one gull is missing' },
-      { id: 'flag', x: 466, y: 202, r: 34, label: 'deck flag flies the other way' },
-      { id: 'buoy', x: 150, y: 408, r: 32, label: 'buoy turned yellow' },
-      { id: 'windows', x: 300, y: 300, r: 36, label: 'one cabin window went dark' },
-      { id: 'hat', x: 216, y: 356, r: 30, label: 'deckhand cap turned white' },
-      { id: 'reflection', x: 420, y: 452, r: 36, label: 'moon path on the water broke' },
-      { id: 'crate2', x: 520, y: 420, r: 36, label: 'crate stencilled BALI' },
+      { id: 'lifering', x: 96, y: 250, r: 36, kind: 'COLOUR', label: 'life ring stripes turned blue' },
+      { id: 'beam', x: 508, y: 120, r: 38, kind: 'DARK', label: 'lighthouse beam is dark' },
+      { id: 'gull', x: 330, y: 96, r: 30, kind: 'VANISHED', label: 'one gull is missing' },
+      { id: 'flag', x: 466, y: 202, r: 34, kind: 'FLIPPED', label: 'deck flag flies the other way' },
+      { id: 'buoy', x: 150, y: 408, r: 32, kind: 'COLOUR', label: 'buoy turned yellow' },
+      { id: 'windows', x: 300, y: 300, r: 36, kind: 'DARK', label: 'one cabin window went dark' },
+      { id: 'hat', x: 216, y: 356, r: 30, kind: 'COLOUR', label: 'deckhand cap turned white' },
+      { id: 'reflection', x: 420, y: 452, r: 36, kind: 'VANISHED', label: 'moon path on the water broke' },
+      { id: 'crate2', x: 520, y: 420, r: 36, kind: 'WORDS', label: 'crate stencilled BALI' },
+      { id: 'x-sign', x: 168, y: 168, r: 30, kind: 'WORDS', label: 'deck sign reads KETAPANG' },
+      { id: 'x-plant', x: 44, y: 472, r: 26, kind: 'COLOUR', label: 'deck plant turned pink' },
+      { id: 'x-umbrella', x: 570, y: 458, r: 28, kind: 'COLOUR', label: 'deck umbrella turned blue' },
+      { id: 'x-clock', x: 288, y: 124, r: 28, kind: 'WORDS', label: 'mast clock shows a later hour' },
+      { id: 'x-pennant', x: 196, y: 292, r: 28, kind: 'FLIPPED', label: 'green pennant flies the other way' },
+      { id: 'x-bottles', x: 368, y: 444, r: 28, kind: 'VANISHED', label: 'middle bottle is missing' },
     ],
   },
   {
@@ -140,22 +180,47 @@ export const SCENES = [
     witness: 'Pak Wiryo, conductor — found',
     quote: '“You found every changed detail, Nak. That is the whole job. Now — your tea is getting cold.”',
     clue: 'CASE CLOSED — The conductor was never lost. He was training his successor.',
-    seconds: 100,
+    seconds: 156,
     diffs: [
-      { id: 'smoke', x: 452, y: 96, r: 34, label: 'volcano smoke puff is gone' },
-      { id: 'palm', x: 84, y: 150, r: 38, label: 'palm lost a frond' },
-      { id: 'scarf2', x: 300, y: 356, r: 32, label: 'conductor scarf turned violet' },
-      { id: 'headlamp', x: 140, y: 348, r: 34, label: 'train headlamp is dark' },
-      { id: 'farmerhat', x: 470, y: 392, r: 30, label: 'farmer hat turned red' },
-      { id: 'birds', x: 220, y: 110, r: 32, label: 'one dawn bird is missing' },
-      { id: 'terrace', x: 150, y: 452, r: 38, label: 'terrace water lost its shine' },
-      { id: 'flowers', x: 520, y: 470, r: 34, label: 'flower bush turned white' },
-      { id: 'signarrow', x: 300, y: 180, r: 38, label: 'station sign arrow flipped' },
+      { id: 'smoke', x: 452, y: 96, r: 34, kind: 'VANISHED', label: 'volcano smoke puff is gone' },
+      { id: 'palm', x: 84, y: 150, r: 38, kind: 'VANISHED', label: 'palm lost a frond' },
+      { id: 'scarf2', x: 300, y: 356, r: 32, kind: 'COLOUR', label: 'conductor scarf turned violet' },
+      { id: 'headlamp', x: 140, y: 348, r: 34, kind: 'DARK', label: 'train headlamp is dark' },
+      { id: 'farmerhat', x: 470, y: 392, r: 30, kind: 'COLOUR', label: 'farmer hat turned red' },
+      { id: 'birds', x: 220, y: 110, r: 32, kind: 'VANISHED', label: 'one dawn bird is missing' },
+      { id: 'terrace', x: 150, y: 452, r: 38, kind: 'VANISHED', label: 'terrace water lost its shine' },
+      { id: 'flowers', x: 520, y: 470, r: 34, kind: 'COLOUR', label: 'flower bush turned white' },
+      { id: 'signarrow', x: 300, y: 180, r: 38, kind: 'FLIPPED', label: 'station sign arrow flipped' },
+      { id: 'x-sign', x: 128, y: 232, r: 30, kind: 'WORDS', label: 'road sign reads KETAPANG 21 KM' },
+      { id: 'x-plant', x: 36, y: 480, r: 26, kind: 'COLOUR', label: 'foreground plant turned pink' },
+      { id: 'x-cat', x: 452, y: 486, r: 28, kind: 'VANISHED', label: 'terrace cat is gone' },
+      { id: 'x-lantern', x: 300, y: 240, r: 28, kind: 'DARK', label: 'sign lantern is dark' },
+      { id: 'x-pennant', x: 540, y: 186, r: 28, kind: 'FLIPPED', label: 'orange pennant flies the other way' },
+      { id: 'x-bottles', x: 196, y: 486, r: 28, kind: 'VANISHED', label: 'middle bottle is missing' },
     ],
   },
 ];
 
 export const TOTAL_DIFFS = SCENES.reduce((n, s) => n + s.diffs.length, 0);
+export const DIFFS_PER_STOP = SCENES[0].diffs.length;
+
+// The five tell kinds every difference belongs to; the ledger in the HUD
+// counts the unfound remainder of each kind at the current stop.
+export const TELL_KINDS = ['COLOUR', 'VANISHED', 'WORDS', 'DARK', 'FLIPPED'];
+
+// The contract wagered before each stop (keys 1-3 on the intro card):
+// trade time and strikes for score, or buy breathing room at face value.
+export const CONTRACTS = [
+  { id: 'porter', name: "PORTER'S PROMISE", key: '1', scoreMult: 1,
+    timeBonus: 30, strikeLimit: 3, wrongSeconds: 8,
+    text: '+30s on the clock · score x1 · 3 strikes' },
+  { id: 'inspector', name: "INSPECTOR'S WAGER", key: '2', scoreMult: 1.5,
+    timeBonus: 0, strikeLimit: 3, wrongSeconds: 12,
+    text: 'score x1.5 · wrong click -12s · 3 strikes' },
+  { id: 'gambit', name: "CONDUCTOR'S GAMBIT", key: '3', scoreMult: 2,
+    timeBonus: 0, strikeLimit: 2, wrongSeconds: 8,
+    text: 'score x2 · only 2 strikes · no extra time' },
+];
 
 // The pick-1-of-3 tool draft offered between stops. Rarity colours match the
 // draft cards; every tool is a real, usable mechanic, not a stat sticker.
@@ -178,6 +243,12 @@ export const TOOL_POOL = [
     text: 'Loupe grows half again as wide and zooms 2.6x. Needs the Loupe.' },
   { id: 'steady', name: 'Steady Hand', rarity: 'RARE', icon: 'hand',
     text: 'A wrong click costs 4 seconds instead of 8. Strikes still count.' },
+  { id: 'punch', name: 'Ticket Punch', rarity: 'RARE', icon: 'punch',
+    text: 'Every 5th find punches your ticket: +10 seconds back on the clock.' },
+  { id: 'glasses', name: 'Night Glasses', rarity: 'EPIC', icon: 'glasses',
+    text: 'Lantern hints ring the cruellest unfound detail first, for 4 seconds.' },
+  { id: 'doublekopi', name: 'Double Kopi', rarity: 'COMMON', icon: 'kopi',
+    text: 'Every find earns 2 kopi beans instead of 1. Hints stay at 3 beans.' },
 ];
 
 export const RARITY_COLORS = { COMMON: '#9fd8a8', RARE: '#7ab8ff', EPIC: '#e8a13c' };

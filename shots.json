@@ -1,18 +1,18 @@
 [
   {
-    "name": "1-ferry.jpg",
+    "name": "1-dawn.jpg",
     "query": "?shot=cover"
   },
   {
-    "name": "2-dining.jpg",
+    "name": "2-ferry.jpg",
+    "query": "?shot=ferry"
+  },
+  {
+    "name": "3-dining.jpg",
     "query": "?shot=dining"
   },
   {
-    "name": "3-baggage.jpg",
+    "name": "4-baggage.jpg",
     "query": "?shot=baggage"
-  },
-  {
-    "name": "4-dawn.jpg",
-    "query": "?shot=dawn"
   }
 ]

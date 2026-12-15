@@ -1,12 +1,15 @@
 // hud.js — everything the player reads: twin panels with found markers, the
-// remaining counter, departure timer, combo and kopi economy, tool buttons,
-// and the title / witness / draft / debrief screens. The cover frame is this
-// file's hunt screen: both pictures, gold rings on finds, several still
-// unfound, and the counter of how many remain, all readable at a glance.
+// remaining counter, the tell ledger (unfound remainder per kind), the
+// contract wagered for this stop, departure timer, combo and kopi economy,
+// tool buttons, and the title / witness / contract / draft / debrief
+// screens. The cover frame is this file's hunt screen: both pictures, gold
+// rings on finds, several still unfound, and the counter of how many
+// remain, all readable at a glance.
 
 import { PANEL_W, PANEL_H, roundRect, glow, text, shade } from './paint.js';
-import { SCENES, TOTAL_DIFFS, RARITY_COLORS } from './scenes.js';
-import { scene, comboMultiplier } from './state.js';
+import { SCENES, TOTAL_DIFFS, RARITY_COLORS, CONTRACTS, TELL_KINDS } from './scenes.js';
+import { scene, comboMultiplier, contractOf, strikeLimit, tellLedger } from './state.js';
+import { paintExtraDetails } from './art-details.js';
 import { paintGambir, paintFerry, paintDawn } from './art-stations.js';
 import { paintDining, paintSleeper, paintBaggage, paintCab } from './art-cars.js';
 
@@ -63,6 +66,7 @@ function drawPanel(c, G, origin, altered) {
   c.clip();
   c.translate(origin.x, origin.y);
   paint(c, altered ? () => true : () => false, G.t);
+  paintExtraDetails(s.id, c, altered ? () => true : () => false);
   c.restore();
   c.strokeStyle = 'rgba(232,200,90,0.55)';
   c.lineWidth = 2.4;
@@ -139,6 +143,7 @@ function drawLoupe(c, G) {
   c.scale(zoom, zoom);
   c.translate(-G.mouse.px, -G.mouse.py);
   PAINTERS[s.id](c, G.mouse.panel === 1 ? () => true : () => false, G.t);
+  paintExtraDetails(s.id, c, G.mouse.panel === 1 ? () => true : () => false);
   c.restore();
   c.strokeStyle = GOLD;
   c.lineWidth = 5;
@@ -174,15 +179,15 @@ function drawCursor(c, G) {
 function pips(c, G, x, y) {
   const s = scene(G);
   s.diffs.forEach((d, i) => {
-    const px = x + i * 21;
+    const px = x + i * 19;
     c.fillStyle = G.found.has(d.id) ? GOLD : 'rgba(247,234,208,0.18)';
     c.beginPath();
-    c.arc(px, y, 8, 0, Math.PI * 2);
+    c.arc(px, y, 7.5, 0, Math.PI * 2);
     c.fill();
     c.strokeStyle = G.found.has(d.id) ? '#7a5a14' : 'rgba(247,234,208,0.45)';
     c.lineWidth = 2;
     c.beginPath();
-    c.arc(px, y, 8, 0, Math.PI * 2);
+    c.arc(px, y, 7.5, 0, Math.PI * 2);
     c.stroke();
     if (G.found.has(d.id)) text(c, '✓', px, y + 1, 11, '#3a2c08', 'center');
   });
@@ -211,7 +216,7 @@ function drawTopBar(c, G) {
   const ss = String(secs % 60).padStart(2, '0');
   const danger = G.timeLeft < 20 && G.screen === 'hunt';
   text(c, `DEPARTS ${mm}:${ss}`, 1252, 26, 24, danger && Math.sin(G.t * 8) > 0 ? '#ff7a63' : INK, 'right');
-  const total = s.seconds + (G.tools.has('timetable') ? 25 : 0);
+  const total = s.seconds + (G.tools.has('timetable') ? 25 : 0) + contractOf(G).timeBonus;
   const frac = Math.max(0, Math.min(1, G.timeLeft / total));
   c.fillStyle = 'rgba(247,234,208,0.16)';
   roundRect(c, 1012, 44, 240, 11, 5);
@@ -228,7 +233,7 @@ function drawTopBar(c, G) {
     text(c, `COMBO x${mult}`, 852, 44, 19, '#ffb85e', 'center');
   }
   // strikes as crossed tickets
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < strikeLimit(G); i++) {
     const x = 916 + i * 30;
     c.fillStyle = i < G.strikes ? '#c0392b' : 'rgba(247,234,208,0.14)';
     roundRect(c, x, 16, 24, 34, 4);
@@ -261,13 +266,14 @@ function toolButton(c, btn, title, sub, enabled, active) {
 const TOOL_CODES = {
   loupe: 'LOUPE', blink: 'BLINK', lantern: 'LANTN', kopi: 'KOPI',
   timetable: 'TIME', shield: '2TEA', combo: 'WHIST',
-  wide: 'WIDE', steady: 'STEDY',
+  wide: 'WIDE', steady: 'STEDY', punch: 'PUNCH', glasses: 'GLASS', doublekopi: '2KOPI',
 };
 
 function drawBottomBar(c, G) {
   const s = scene(G);
-  text(c, 'CLICK a difference on EITHER picture · 9 per stop · 63 in all · wrong click −8s + strike · 3 strikes = the train leaves',
-    640, 632, 19, INK, 'center');
+  const contract = contractOf(G);
+  text(c, `15 A STOP · 105 IN ALL · CLICK EITHER PICTURE · WRONG −${contract.wrongSeconds}s + STRIKE · ${contract.strikeLimit} STRIKES = TRAIN LEAVES`,
+    640, 630, 20, INK, 'center');
   const hintSub = G.hintCharges > 0 ? `${G.hintCharges} lantern charges` : G.kopi >= 3 ? 'costs 3 kopi beans' : 'needs 3 kopi beans';
   toolButton(c, BUTTONS[0], 'LANTERN HINT  [H]', hintSub, G.hintCharges > 0 || G.kopi >= 3, false);
   const hasBlink = G.tools.has('blink');
@@ -280,10 +286,16 @@ function drawBottomBar(c, G) {
     hasLoupe, G.loupeOn);
   // witness + the tools drafted so far, as chips, so the build is visible
   // in every hunt frame (and every screenshot)
-  text(c, `${s.witness.split(',')[0]} · drafted tools (pool of 9):`, 666, 662, 14.5, GOLD, 'left');
+  const ledger = tellLedger(G);
+  const SHORT = { COLOUR: 'COL', VANISHED: 'VAN', WORDS: 'WRD', DARK: 'DRK', FLIPPED: 'FLP' };
+  const ledgerText = TELL_KINDS
+    .map((k) => `${SHORT[k]} ${ledger[k].total - ledger[k].found}`)
+    .join(' · ');
+  text(c, `TELLS LEFT: ${ledgerText}`, 666, 658, 13.5, '#9fd8a8', 'left');
+  text(c, `${contract.name} x${contract.scoreMult} · tools (pool of 12):`, 666, 676, 13, GOLD, 'left');
   const owned = [...G.tools];
   if (!owned.length) {
-    text(c, 'none yet — draft 1 of 3 after this stop', 666, 688, 13.5, 'rgba(247,234,208,0.6)', 'left', 'Georgia, serif', 'normal');
+    text(c, 'none yet — draft 1 of 3 after this stop', 666, 694, 13, 'rgba(247,234,208,0.6)', 'left', 'Georgia, serif', 'normal');
   } else {
     let chipX = 666;
     for (const id of owned.slice(0, 6)) {
@@ -291,13 +303,13 @@ function drawBottomBar(c, G) {
       const w = label.length * 7.6 + 14;
       if (chipX + w > 996) break;
       c.fillStyle = 'rgba(232,200,90,0.18)';
-      roundRect(c, chipX, 676, w, 24, 7);
+      roundRect(c, chipX, 682, w, 22, 7);
       c.fill();
       c.strokeStyle = 'rgba(232,200,90,0.65)';
       c.lineWidth = 1.6;
-      roundRect(c, chipX, 676, w, 24, 7);
+      roundRect(c, chipX, 682, w, 22, 7);
       c.stroke();
-      text(c, label, chipX + w / 2, 689, 12.5, '#f2d98c', 'center');
+      text(c, label, chipX + w / 2, 694, 12, '#f2d98c', 'center');
       chipX += w + 6;
     }
   }
@@ -370,26 +382,42 @@ function drawTitle(c, G) {
   card(c, 240, 92, 800, 500);
   text(c, 'LAST TRAIN', 640, 168, 72, INK, 'center');
   text(c, 'TO BANYUWANGI', 640, 240, 72, GOLD, 'center');
-  text(c, '7 stops · 63 differences · 9 tools to draft · 7 witnesses · 1 missing conductor', 640, 288, 22, '#bcd4ff', 'center');
-  text(c, 'wrong click −8s · 3 strikes and he leaves without you', 640, 318, 20, '#ffb85e', 'center');
+  text(c, '7 stops · 105 differences · 12 tools to draft · 3 contracts · 7 witnesses', 640, 288, 22, '#bcd4ff', 'center');
+  text(c, '15 a stop · wager a contract · wrong click −8s · 3 strikes and he leaves', 640, 318, 20, '#ffb85e', 'center');
   text(c, 'Pak Wiryo vanished from the 21:40 out of Gambir, leaving two teas and a cap.', 640, 356, 20, INK, 'center', 'Georgia, serif', 'normal');
-  text(c, 'At every stop, two pictures of the same place differ in 9 details.', 640, 386, 20, INK, 'center', 'Georgia, serif', 'normal');
-  text(c, 'Between stops, draft 1 of 3 tools from a pool of 9: loupe, blink, lantern, kopi…', 640, 416, 20, INK, 'center', 'Georgia, serif', 'normal');
+  text(c, 'At every stop, two pictures of the same place differ in 15 details.', 640, 386, 20, INK, 'center', 'Georgia, serif', 'normal');
+  text(c, 'Between stops, draft 1 of 3 tools from a pool of 12: loupe, blink, lantern…', 640, 416, 20, INK, 'center', 'Georgia, serif', 'normal');
   routeLine(c, G, 486);
   const blink = Math.sin(G.t * 3.4) > -0.25;
   if (blink) text(c, 'PRESS ENTER — ALL ABOARD', 640, 556, 27, GOLD, 'center');
 }
 
+export const CONTRACT_CARDS = [0, 1, 2].map((i) => ({ x: 150 + i * 340, y: 570, w: 320, h: 108 }));
+
 function drawIntro(c, G) {
   drawPanel(c, G, PANEL_L, false);
   drawPanel(c, G, PANEL_R, true);
   drawTopBar(c, G);
-  card(c, 240, 452, 800, 196);
+  card(c, 190, 420, 900, 128);
   const s = scene(G);
-  text(c, s.stop, 640, 486, 26, GOLD, 'center');
-  text(c, s.witness, 640, 518, 19, '#bcd4ff', 'center');
-  wrapText(c, s.quote, 640, 552, 720, 21, INK);
-  text(c, `Find 9 differences before departure · ${s.seconds} seconds · PRESS ENTER`, 640, 622, 19, GOLD, 'center');
+  text(c, s.stop, 640, 452, 26, GOLD, 'center');
+  text(c, s.witness, 640, 480, 18, '#bcd4ff', 'center');
+  wrapText(c, s.quote, 640, 508, 820, 19, INK);
+  text(c, `Find 15 differences before departure — wager a contract:`, 640, 560, 18, INK, 'center');
+  CONTRACTS.forEach((contract, i) => {
+    const rect = CONTRACT_CARDS[i];
+    const hover = G.mouse.x >= rect.x && G.mouse.x <= rect.x + rect.w
+      && G.mouse.y >= rect.y && G.mouse.y <= rect.y + rect.h;
+    c.fillStyle = hover ? 'rgba(232,200,90,0.28)' : 'rgba(16,22,48,0.94)';
+    roundRect(c, rect.x, rect.y, rect.w, rect.h, 12);
+    c.fill();
+    c.strokeStyle = hover ? GOLD : 'rgba(232,200,90,0.55)';
+    c.lineWidth = hover ? 3.4 : 2;
+    roundRect(c, rect.x, rect.y, rect.w, rect.h, 12);
+    c.stroke();
+    text(c, `[${contract.key}] ${contract.name}`, rect.x + rect.w / 2, rect.y + 34, 19, GOLD, 'center');
+    wrapText(c, contract.text, rect.x + rect.w / 2, rect.y + 66, rect.w - 28, 16, INK);
+  });
 }
 
 function wrapText(c, str, x, y, maxW, px, color) {
@@ -414,7 +442,7 @@ function drawClear(c, G) {
   card(c, 340, 168, 600, 384);
   text(c, 'STOP CLEARED', 640, 222, 40, '#5ee08c', 'center');
   text(c, `${s.stop} · grade ${r.grade}`, 640, 264, 22, INK, 'center');
-  text(c, `9 / 9 found · ${r.mistakes} wrong clicks · ${r.timeLeft}s to spare`, 640, 300, 20, INK, 'center', 'Georgia, serif', 'normal');
+  text(c, `15 / 15 found · ${r.mistakes} wrong clicks · ${r.timeLeft}s to spare`, 640, 300, 20, INK, 'center', 'Georgia, serif', 'normal');
   text(c, `time bonus +${r.timeBonus}${r.cleanBonus ? ` · clean sweep +${r.cleanBonus}` : ''}`, 640, 332, 20, GOLD, 'center');
   c.strokeStyle = 'rgba(232,200,90,0.4)';
   c.lineWidth = 2;
@@ -430,7 +458,7 @@ function drawFailed(c, G) {
   const s = scene(G);
   card(c, 340, 196, 600, 328);
   text(c, 'THE TRAIN LEFT WITHOUT YOU', 640, 262, 34, '#ff7a63', 'center');
-  text(c, `${s.stop} · ${G.found.size} of 9 found`, 640, 308, 22, INK, 'center');
+  text(c, `${s.stop} · ${G.found.size} of 15 found`, 640, 308, 22, INK, 'center');
   wrapText(c, 'The conductor would shake his head, pour another tea, and send you back to the platform. So does the game.', 640, 356, 500, 20, INK);
   text(c, 'PRESS ENTER — TRY THE STOP AGAIN', 640, 478, 22, GOLD, 'center');
 }
@@ -484,6 +512,22 @@ const TOOL_ICONS = {
     c.strokeStyle = col; c.lineWidth = 6;
     c.beginPath(); c.arc(x - 6, y - 6, 30, 0, Math.PI * 2); c.stroke();
     c.beginPath(); c.moveTo(x + 16, y + 16); c.lineTo(x + 34, y + 34); c.stroke();
+  },
+  punch(c, x, y, col) {
+    c.strokeStyle = col; c.lineWidth = 5;
+    roundRect(c, x - 36, y - 20, 72, 40, 7); c.stroke();
+    c.fillStyle = col;
+    c.beginPath(); c.arc(x, y, 9, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x - 24, y, 4, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(x + 24, y, 4, 0, Math.PI * 2); c.fill();
+  },
+  glasses(c, x, y, col) {
+    c.strokeStyle = col; c.lineWidth = 5;
+    c.beginPath(); c.arc(x - 22, y, 17, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.arc(x + 22, y, 17, 0, Math.PI * 2); c.stroke();
+    c.beginPath(); c.moveTo(x - 5, y - 4); c.quadraticCurveTo(x, y - 12, x + 5, y - 4); c.stroke();
+    c.beginPath(); c.moveTo(x - 39, y - 6); c.lineTo(x - 48, y - 16); c.stroke();
+    c.beginPath(); c.moveTo(x + 39, y - 6); c.lineTo(x + 48, y - 16); c.stroke();
   },
   hand(c, x, y, col) {
     c.strokeStyle = col; c.lineWidth = 5;
@@ -540,17 +584,17 @@ function drawDebrief(c, G, finalGrade, totalFound) {
   text(c, 'Gambir 21:40 → Banyuwangi 05:12 · Pak Wiryo, found, training his successor', 640, 126, 19, '#bcd4ff', 'center');
   routeLine(c, G, 176, 240, 1040);
   SCENES.forEach((s, i) => {
-    const r = G.results[i] || { found: 0, total: 9, mistakes: 0, grade: '—', timeLeft: 0 };
+    const r = G.results[i] || { found: 0, total: 15, mistakes: 0, grade: '—', timeLeft: 0 };
     const y = 232 + i * 44;
     text(c, s.stop, 196, y, 18, INK, 'left');
     // found bar
     c.fillStyle = 'rgba(247,234,208,0.14)';
     roundRect(c, 560, y - 10, 260, 20, 6);
     c.fill();
-    c.fillStyle = r.found === 9 ? '#5ee08c' : '#e8a13c';
-    roundRect(c, 560, y - 10, 260 * (r.found / 9), 20, 6);
+    c.fillStyle = r.found === 15 ? '#5ee08c' : '#e8a13c';
+    roundRect(c, 560, y - 10, 260 * (r.found / 15), 20, 6);
     c.fill();
-    text(c, `${r.found}/9`, 836, y, 18, INK, 'left');
+    text(c, `${r.found}/15`, 836, y, 18, INK, 'left');
     text(c, `${r.mistakes} wrong`, 896, y, 16, 'rgba(247,234,208,0.75)', 'left');
     text(c, r.grade, 1052, y, 26, r.grade === 'S' ? GOLD : INK, 'center');
   });

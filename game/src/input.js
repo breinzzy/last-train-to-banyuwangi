@@ -1,8 +1,9 @@
 // input.js — mouse and keyboard: click either panel to mark a difference,
 // arrows + Enter for keyboard marking on the right panel, H hint, hold B to
-// blink-compare, L loupe, 1-3 draft picks, P pause, M mute.
+// blink-compare, L loupe, 1-3 contract wagers on the intro card and draft
+// picks between stops, P pause, M mute.
 
-import { PANEL_L, PANEL_R, BUTTONS, DRAFT_CARDS, VIEW_W, VIEW_H } from './hud.js';
+import { PANEL_L, PANEL_R, BUTTONS, DRAFT_CARDS, CONTRACT_CARDS, VIEW_W, VIEW_H } from './hud.js';
 import { PANEL_W, PANEL_H } from './paint.js';
 
 export function attachInput(canvas, G, actions) {
@@ -33,6 +34,14 @@ export function attachInput(canvas, G, actions) {
   canvas.addEventListener('mousedown', (ev) => {
     const { x, y } = toView(ev);
     actions.anyInput();
+    if (G.screen === 'intro') {
+      CONTRACT_CARDS.forEach((card, i) => {
+        if (x >= card.x && x <= card.x + card.w && y >= card.y && y <= card.y + card.h) {
+          actions.contractPick(i);
+        }
+      });
+      return;
+    }
     if (G.screen === 'draft') {
       DRAFT_CARDS.forEach((card, i) => {
         if (x >= card.x && x <= card.x + card.w && y >= card.y && y <= card.y + card.h) {
@@ -76,6 +85,7 @@ export function attachInput(canvas, G, actions) {
     else if (k === 'p') actions.button('pause');
     else if (k === 'm') actions.mute();
     else if (['1', '2', '3'].includes(k) && G.screen === 'draft') actions.draftPick(Number(k) - 1);
+    else if (['1', '2', '3'].includes(k) && G.screen === 'intro') actions.contractPick(Number(k) - 1);
   });
 
   window.addEventListener('keyup', (ev) => {

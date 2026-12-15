@@ -3,10 +3,11 @@
 // title through seven stops to the conductor's log. Also the test hooks
 // (render_game_to_text, advanceTime) and ?shot= / ?debug=1 screenshot modes.
 
-import { SCENES } from './scenes.js';
+import { SCENES, CONTRACTS } from './scenes.js';
 import {
   newCampaign, scene, startScene, markAt, useHint, sceneComplete,
   finishScene, rollDraft, applyTool, finalGrade, totalFound,
+  contractOf, strikeLimit, tellLedger,
 } from './state.js';
 import { drawGame, PANEL_L, PANEL_R, VIEW_W, VIEW_H } from './hud.js';
 import { attachInput } from './input.js';
@@ -51,7 +52,7 @@ const actions = {
       G.sceneIdx = 0;
       G.screen = 'intro';
     } else if (G.screen === 'intro') {
-      startScene(G, G.sceneIdx);
+      startScene(G, G.sceneIdx, CONTRACTS[0]);
       startClack();
     } else if (G.screen === 'clear') {
       if (G.sceneIdx >= SCENES.length - 1) {
@@ -74,7 +75,7 @@ const actions = {
     if (res.kind === 'found') {
       sfxFind(G.combo);
       floatAt(panel, res.diff.x, res.diff.y, `+${res.gain}`, '#e8c85a');
-      say(`Found: ${res.diff.label}  ·  ${scene(G).diffs.length - G.found.size} left`);
+      say(`Found (${res.diff.kind}): ${res.diff.label}  ·  ${scene(G).diffs.length - G.found.size} left${res.punched ? '  ·  ticket punched +10s' : ''}`);
       if (sceneComplete(G)) {
         finishScene(G, true);
         G.screen = 'clear';
@@ -86,11 +87,11 @@ const actions = {
     } else {
       sfxWrong();
       G.shake = 1;
-      floatAt(panel, x, y, res.forgiven ? 'FORGIVEN' : '−8s', '#ff7a63');
+      floatAt(panel, x, y, res.forgiven ? 'FORGIVEN' : `−${res.wrongSeconds}s`, '#ff7a63');
       say(res.forgiven
         ? 'Second Tea: the strike is forgiven, combo kept.'
-        : `No difference there. Strike ${G.strikes} of 3.`);
-      if (G.strikes >= 3 || G.timeLeft <= 0) failStop();
+        : `No difference there. Strike ${G.strikes} of ${strikeLimit(G)}.`);
+      if (G.strikes >= strikeLimit(G) || G.timeLeft <= 0) failStop();
     }
   },
   button(id) {
@@ -133,6 +134,12 @@ const actions = {
   },
   blinkStop() {
     G.blinkHeld = false;
+  },
+  contractPick(i) {
+    if (G.screen !== 'intro') return;
+    startScene(G, G.sceneIdx, CONTRACTS[i] || CONTRACTS[0]);
+    say(`${contractOf(G).name} wagered — ${contractOf(G).text}.`, 3.2);
+    startClack();
   },
   draftPick(i) {
     const tool = G.draftOptions[i];
@@ -228,6 +235,9 @@ window.render_game_to_text = () => JSON.stringify({
   kopi: G.kopi,
   strikes: G.strikes,
   tools: [...G.tools],
+  contract: contractOf(G).id,
+  tellsLeft: Object.fromEntries(
+    Object.entries(tellLedger(G)).map(([k, v]) => [k, v.total - v.found])),
   cursor: G.cursor,
   note: 'panel-local coordinates, 600x520, origin top-left of either picture',
 });
